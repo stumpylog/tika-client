@@ -49,7 +49,7 @@ updates:
       default-days: 7
     groups:
       pre-commit:
-        update-types:
-          - "major"
-          - "minor"
-          - "patch"
+        # Match by name, not update-types. Hooks with "v"-prefixed tags are not
+        # classified as major/minor/patch and would otherwise be left ungrouped.
+        patterns:
+          - "*"

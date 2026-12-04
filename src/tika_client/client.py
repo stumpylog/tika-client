@@ -12,6 +12,7 @@ from contextlib import AbstractContextManager
 from functools import cached_property
 from typing import TYPE_CHECKING
 from typing import Generic
+from typing import Self
 from typing import TypeVar
 
 from tika_client.__about__ import __version__
@@ -101,7 +102,7 @@ class BaseTikaClient(ABC, Generic[T, R]):
 class TikaClient(AbstractContextManager["TikaClient"], BaseTikaClient[SyncClientProtocol, SyncResource]):
     """A sync client to interface with a Tika server."""
 
-    def __enter__(self) -> TikaClient:
+    def __enter__(self) -> Self:
         """Enter the TikaClient context."""
         return self
 
@@ -147,7 +148,7 @@ class AsyncTikaClient(
 ):
     """An async client to interface with a Tika server."""
 
-    async def __aenter__(self) -> AsyncTikaClient:
+    async def __aenter__(self) -> Self:
         """Enter the TikaClient context."""
         return self
 
