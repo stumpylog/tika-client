@@ -20,7 +20,7 @@ repos:
       - id: detect-private-key
   # See https://github.com/prettier/prettier/issues/15742 for the fork reason
   - repo: https://github.com/rbubley/mirrors-prettier
-    rev: "v3.9.10"
+    rev: "v3.10.1"
     hooks:
       - id: prettier
         types_or:
@@ -35,7 +35,7 @@ repos:
         additional_dependencies:
           - tomli
   - repo: https://github.com/woodruffw/zizmor-pre-commit
-    rev: v1.31.1
+    rev: v1.33.1
     hooks:
       - id: zizmor
         args:
@@ -48,12 +48,12 @@ repos:
       - id: yamlfmt
   # Python hooks
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.15.22
+    rev: v0.17.6
     hooks:
       - id: ruff-check
       - id: ruff-format
   - repo: https://github.com/tox-dev/pyproject-fmt
-    rev: "v2.18.1"
+    rev: "v2.31.2"
     hooks:
       - id: pyproject-fmt
   # TODO: Disabled due to odd issues around a pytest file?
@@ -65,7 +65,7 @@ repos:
   #       language_version: python3.12
   - repo: https://github.com/astral-sh/uv-pre-commit
     # uv version.
-    rev: 0.13.6
+    rev: 0.13.9
     hooks:
       # Update the uv lockfile
       - id: uv-lock

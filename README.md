@@ -227,8 +227,8 @@ All methods return a `TikaResponse`, except `rmeta.*`, which returns a `TikaResp
 ```python
 results = client.rmeta.as_text.from_file(Path("sample.docx"))
 
-results.has_parse_errors          # bool - any entry carries a parse exception
-results.truncated                 # bool - any entry hit the task deadline
+results.has_parse_errors  # bool - any entry carries a parse exception
+results.truncated  # bool - any entry hit the task deadline
 results.raise_for_parse_status()  # raise a group covering every failed entry
 ```
 
@@ -237,24 +237,24 @@ Commonly used typed properties on each response:
 ```python
 result = client.tika.as_text.from_file(Path("sample.pdf"))
 
-result.content          # str | None - extracted text or HTML
-result.type             # str - detected MIME type
-result.parsers          # list[str] - Tika parsers used
-result.content_length   # int | None
-result.title            # str | None
-result.created          # datetime | None - aware only if the source carried an offset
-result.modified         # datetime | None - aware only if the source carried an offset
-result.xmp_created      # datetime | None - aware only if the source carried an offset
-result.page_count       # int | None
+result.content  # str | None - extracted text or HTML
+result.type  # str - detected MIME type
+result.parsers  # list[str] - Tika parsers used
+result.content_length  # int | None
+result.title  # str | None
+result.created  # datetime | None - aware only if the source carried an offset
+result.modified  # datetime | None - aware only if the source carried an offset
+result.xmp_created  # datetime | None - aware only if the source carried an offset
+result.page_count  # int | None
 result.character_count  # int | None
-result.revision         # int | None
-result.last_author      # str | None
+result.revision  # int | None
+result.last_author  # str | None
 
-result.parse_exception    # str | None - see "Parse failures" below
+result.parse_exception  # str | None - see "Parse failures" below
 result.container_exception  # str | None - the container parser's own failure
-result.embedded_exception   # str | None - an embedded document's failure
-result.truncated          # bool - the parse hit its deadline, so content is incomplete
-result.data               # dict - the complete decoded JSON
+result.embedded_exception  # str | None - an embedded document's failure
+result.truncated  # bool - the parse hit its deadline, so content is incomplete
+result.data  # dict - the complete decoded JSON
 ```
 
 `parse_exception` reports the container failure when both are present, since a failed container
@@ -449,19 +449,24 @@ No backend is installed by default. Install at least one extra and select it exp
 from tika_client import TikaClient
 
 # Auto-detect: prefers httpx, then niquests, then requests, then httpx2 (default)
-with TikaClient("http://localhost:9998") as client: ...
+with TikaClient("http://localhost:9998") as client:
+    ...
 
 # Explicit httpx
-with TikaClient("http://localhost:9998", backend="httpx") as client: ...
+with TikaClient("http://localhost:9998", backend="httpx") as client:
+    ...
 
 # Explicit httpx2
-with TikaClient("http://localhost:9998", backend="httpx2") as client: ...
+with TikaClient("http://localhost:9998", backend="httpx2") as client:
+    ...
 
 # Explicit niquests
-with TikaClient("http://localhost:9998", backend="niquests") as client: ...
+with TikaClient("http://localhost:9998", backend="niquests") as client:
+    ...
 
 # Explicit requests (sync only)
-with TikaClient("http://localhost:9998", backend="requests") as client: ...
+with TikaClient("http://localhost:9998", backend="requests") as client:
+    ...
 ```
 
 The same `backend` parameter is available on `AsyncTikaClient`. Note that the `requests` backend

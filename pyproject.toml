@@ -66,6 +66,8 @@ documentation = "https://github.com/stumpylog/tika-client#readme"
 issues = "https://github.com/stumpylog/tika-client/issues"
 source = "https://github.com/stumpylog/tika-client"
 
+[tool.hatch.version]
+path = "src/tika_client/__about__.py"
 [tool.hatch.build.targets.sdist]
 exclude = [
   ".github",
@@ -75,12 +77,9 @@ exclude = [
 installer = "uv"
 [tool.hatch.envs.hatch-static-analysis]
 # https://hatch.pypa.io/latest/config/internal/static-analysis/
-dependencies = [ "ruff == 0.15.22" ]
+dependencies = [ "ruff == 0.17.6" ]
 config-path = "none"
 [tool.hatch.envs.hatch-test]
-# https://hatch.pypa.io/latest/config/internal/testing/
-parallel = true
-randomize = true
 dependencies = [
   "coverage-enable-subprocess == 1.0",
   "coverage[toml] ~= 7.13",
@@ -91,21 +90,30 @@ dependencies = [
   "pytest-xdist[psutil] ~= 3.8",
 ]
 extra-dependencies = [
-  "pytest-sugar",
-  "pytest-httpx ~= 0.36",
-  "python-magic",
-  "pytest-docker ~= 3.2",
-  "pytest-asyncio",
-  "pypdf",
   "httpx>=0.28,<1",
   "httpx2>=2,<3",
   "niquests>=3.0,<4",
+  "pypdf",
+  "pytest-asyncio",
+  "pytest-docker ~= 3.2",
+  "pytest-httpx ~= 0.36",
+  "pytest-sugar",
+  "python-magic",
   "requests>=2.32,<3",
 ]
 extra-args = [ "--maxprocesses=8", "--pythonwarnings=all" ]
+# https://hatch.pypa.io/latest/config/internal/testing/
+parallel = true
+randomize = true
 [[tool.hatch.envs.hatch-test.matrix]]
 python = [ "3.11", "3.12", "3.13", "3.14", "pypy3.11" ]
 [tool.hatch.envs.hatch-test.scripts]
+cov-combine = [ "coverage combine" ]
+cov-report = [
+  "coverage report",
+  "coverage json",
+  "coverage html",
+]
 run = [
   "python3 --version",
   "pytest{env:HATCH_TEST_ARGS:} {args}",
@@ -114,12 +122,6 @@ run-cov = [
   "python3 --version",
   "coverage erase",
   "coverage run -m pytest{env:HATCH_TEST_ARGS:} {args}",
-]
-cov-combine = [ "coverage combine" ]
-cov-report = [
-  "coverage report",
-  "coverage json",
-  "coverage html",
 ]
 [tool.hatch.envs.prek]
 template = "prek"
@@ -131,16 +133,15 @@ dependencies = [
 [tool.hatch.envs.prek.scripts]
 check = [ "prek run --all-files" ]
 update = [ "pre-commit autoupdate" ]
-
 #
 # Custom Environments
 #
 [tool.hatch.envs.typing]
 detached = true
 dependencies = [
-  "mypy ~= 2.0",
   "httpx",
   "httpx2",
+  "mypy ~= 2.0",
   "niquests",
   "requests",
 ]
@@ -149,8 +150,6 @@ run = [
   "mypy --version",
   "mypy --install-types --non-interactive {args:src/tika_client}",
 ]
-[tool.hatch.version]
-path = "src/tika_client/__about__.py"
 
 #
 # Tool Configuration
@@ -238,42 +237,43 @@ isort.force-single-line = true
 isort.known-first-party = [ "tika_client" ]
 
 [tool.pyproject-fmt]
+max_supported_python = "3.14"
 table_format = "long"
 
+[tool.mypy]
+packages = [ "tests", "tika_client" ]
+python_version = "3.11"
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_unreachable = true
+disable_error_code = "import-untyped"
+implicit_reexport = false
+strict = true
+warn_unused_configs = true
+show_error_codes = true
+
 [tool.pytest]
+asyncio_default_fixture_loop_scope = "function"
+asyncio_mode = "auto"
 minversion = "9.0"
 testpaths = [ "tests" ]
-asyncio_mode = "auto"
-asyncio_default_fixture_loop_scope = "function"
 
 [tool.coverage]
+[tool.coverage.run]
+source_pkgs = [ "tests", "tika_client" ]
+omit = [ "src/tika_client/__about__.py" ]
+branch = true
+parallel = true
 [tool.coverage.paths]
 tests = [ "tests", "*/tika-client/tests" ]
 tika_client = [ "src/tika_client", "*/tika-client/src/tika_client" ]
 [tool.coverage.report]
+fail_under = 95
 exclude_lines = [
   "if __name__ == '__main__':",
   "if TYPE_CHECKING:",
   "no cov",
 ]
-fail_under = 95
-[tool.coverage.run]
-branch = true
-omit = [ "src/tika_client/__about__.py" ]
-parallel = true
-source_pkgs = [ "tests", "tika_client" ]
-
-[tool.mypy]
-packages = [ "tika_client", "tests" ]
-python_version = "3.11"
-disable_error_code = "import-untyped"
-disallow_untyped_defs = true
-disallow_incomplete_defs = true
-implicit_reexport = false
-show_error_codes = true
-check_untyped_defs = true
-strict = true
-warn_redundant_casts = true
-warn_unused_ignores = true
-warn_unreachable = true
-warn_unused_configs = true
