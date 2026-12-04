@@ -69,7 +69,7 @@ jobs:
         run: |
           docker compose --file tests/docker/docker-compose.ci-test.yml pull --quiet
           docker image ls
-          docker image inspect docker.io/apache/tika:4.0.0
+          docker image inspect docker.io/apache/tika:4.2.0
       - name: Set up Python ${{ matrix.python-version }}
         id: setup-python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
