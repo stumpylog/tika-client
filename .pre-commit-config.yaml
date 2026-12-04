@@ -52,8 +52,6 @@ repos:
     hooks:
       - id: ruff-check
       - id: ruff-format
-        # Keep hand-aligned code samples in the README
-        types_or: [python, pyi]
   - repo: https://github.com/tox-dev/pyproject-fmt
     rev: "v2.31.2"
     hooks:
