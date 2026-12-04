@@ -48,7 +48,7 @@ def corrupt_docx_file(samples_dir: Path, tmp_path_factory: pytest.TempPathFactor
 
 @pytest.fixture(scope="session")
 def corrupt_odt_file(samples_dir: Path, tmp_path_factory: pytest.TempPathFactory) -> Path:
-    """An .odt truncated so the container parser itself fails, unlike the docx which salvages."""
+    """An .odt truncated so the container parser itself fails."""
     truncated = (samples_dir / "sample.odt").read_bytes()[:4000]
     path = tmp_path_factory.mktemp("corrupt") / "corrupt.odt"
     path.write_bytes(truncated)
@@ -124,9 +124,9 @@ class TestRecursiveMetadataNeverRaises:
     on the response instead.
     """
 
-    def test_embedded_failure_does_not_raise(self, tika_client: TikaClient, corrupt_docx_file: Path) -> None:
+    def test_embedded_failure_does_not_raise(self, tika_client: TikaClient, zip_with_broken_member: Path) -> None:
         """An embedded document failing leaves the successfully parsed entries reachable."""
-        result = tika_client.rmeta.as_text.from_file(corrupt_docx_file)
+        result = tika_client.rmeta.as_text.from_file(zip_with_broken_member)
 
         assert result.has_parse_errors
         assert result[0].parse_exception is None
@@ -159,10 +159,10 @@ class TestRaiseForParseStatus:
     def test_embedded_failure_raises_embedded_error(
         self,
         tika_client: TikaClient,
-        corrupt_docx_file: Path,
+        zip_with_broken_member: Path,
     ) -> None:
         """An embedded document failure raises the embedded subclass, not the container one."""
-        result = tika_client.rmeta.as_text.from_file(corrupt_docx_file)
+        result = tika_client.rmeta.as_text.from_file(zip_with_broken_member)
         failed = next(entry for entry in result if entry.parse_exception is not None)
 
         with pytest.raises(TikaEmbeddedParseError):
@@ -179,15 +179,19 @@ class TestRaiseForParseStatus:
         with pytest.raises(TikaContainerParseError):
             result[0].raise_for_parse_status()
 
-    def test_list_raises_group_of_every_failure(self, tika_client: TikaClient, corrupt_docx_file: Path) -> None:
+    def test_list_raises_group_of_every_failure(
+        self,
+        tika_client: TikaClient,
+        zip_with_broken_member: Path,
+    ) -> None:
         """Raising over a list groups every failed document so none are hidden."""
-        result = tika_client.rmeta.as_text.from_file(corrupt_docx_file)
+        result = tika_client.rmeta.as_text.from_file(zip_with_broken_member)
 
-        # Hardcoded from observed apache/tika:4.0.0 behaviour: the truncated .docx yields
-        # five entries with exactly one failure. Deriving the count from parse_exception,
-        # the attribute under test, would let over-detection inflate both sides in
-        # lockstep and still pass.
-        assert len(result) == 5
+        # Hardcoded from observed apache/tika:4.2.0 behaviour: the zip yields three entries
+        # (the zip, the good member, the broken member) with exactly one failure. Deriving
+        # the count from parse_exception, the attribute under test, would let over-detection
+        # inflate both sides in lockstep and still pass.
+        assert len(result) == 3
         with pytest.raises(TikaParseErrorGroup) as exc_info:
             result.raise_for_parse_status()
 
