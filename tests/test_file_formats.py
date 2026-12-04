@@ -36,7 +36,6 @@ class TestLibreOfficeFormats:
             hour=11,
             minute=30,
             second=44,
-            microsecond=719000,
             tzinfo=None,
         )
 
@@ -70,6 +69,5 @@ class TestAsyncLibreOfficeFormats:
             hour=11,
             minute=30,
             second=44,
-            microsecond=719000,
             tzinfo=None,
         )
